@@ -1,0 +1,40 @@
+deptrac:
+    paths:
+        - ./src
+
+    exclude_files:
+        - '#.*test.*#i'
+
+    layers:
+        - name: Source
+          collectors:
+              - type: directory
+                value: src/(?!DependencyInjection).*
+
+        - name: DependencyInjection
+          collectors:
+              - type: directory
+                value: src/DependencyInjection/.*
+
+    # Permissive defaults — tighten as your bundle gains real architectural
+    # structure. The bundle root (in Source) references its Extension (in DI),
+    # and the Extension wires services from Source, so both directions are
+    # allowed by default. Once you introduce stronger layers (Domain /
+    # Application / Presentation, etc.), replace this with strict directional
+    # rules. Example:
+    #
+    #   Domain: ~
+    #   Application:
+    #       - Domain
+    #   Presentation:
+    #       - Application
+    #       - Domain
+    #   DependencyInjection:
+    #       - Domain
+    #       - Application
+    #       - Presentation
+    ruleset:
+        Source:
+            - DependencyInjection
+        DependencyInjection:
+            - Source
