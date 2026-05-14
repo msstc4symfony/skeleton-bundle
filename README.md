@@ -85,8 +85,10 @@ After substitution:
 5. Update `README.md` (replace this file's content) and `CLAUDE.md` to
    describe the actual bundle.
 6. Update `composer.json` `description` + `keywords`.
-7. Update `.github/workflows/checks.yml`: replace the codecov `slug`
-   value with `<owner>/<repo>`.
+7. (Optional) Add a `CODECOV_TOKEN` repository secret to enable coverage
+   upload. The codecov steps in `.github/workflows/checks.yml` auto-skip
+   when the secret is absent and use `${{ github.repository }}` as the
+   slug, so no manual editing is needed.
 8. Optionally: tighten `deptrac.yaml` layers once the bundle has actual
    architectural structure.
 
