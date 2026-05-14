@@ -4,12 +4,12 @@ declare(strict_types=1);
 
 namespace MSSTC4PHP\SkeletonBundle\Test\Integration;
 
-use Override;
-use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
-use Symfony\Component\Filesystem\Filesystem;
 use MSSTC4PHP\SkeletonBundle\Service\Greeter;
 use MSSTC4PHP\SkeletonBundle\SkeletonBundle;
 use MSSTC4PHP\SkeletonBundle\Test\Integration\Kernel\TestKernel;
+use Override;
+use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
+use Symfony\Component\Filesystem\Filesystem;
 
 /**
  * Smoke test: boots a real Symfony kernel with FrameworkBundle + this bundle and

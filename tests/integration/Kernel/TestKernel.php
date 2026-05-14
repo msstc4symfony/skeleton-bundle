@@ -4,13 +4,13 @@ declare(strict_types=1);
 
 namespace MSSTC4PHP\SkeletonBundle\Test\Integration\Kernel;
 
+use MSSTC4PHP\SkeletonBundle\SkeletonBundle;
 use Override;
 use Psr\Log\NullLogger;
 use Symfony\Bundle\FrameworkBundle\FrameworkBundle;
 use Symfony\Bundle\FrameworkBundle\Kernel\MicroKernelTrait;
 use Symfony\Component\DependencyInjection\Loader\Configurator\ContainerConfigurator;
 use Symfony\Component\HttpKernel\Kernel;
-use MSSTC4PHP\SkeletonBundle\SkeletonBundle;
 
 final class TestKernel extends Kernel
 {
