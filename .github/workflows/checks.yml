@@ -194,6 +194,10 @@ jobs:
   phpunit:
     name: PHPUnit (Symfony ${{ matrix.symfony.version }})
     runs-on: ubuntu-latest
+    # Job-level env: bridges the `secrets` context (which is forbidden in
+    # `if:` expressions) into `env`, which `if:` can read.
+    env:
+      CODECOV_TOKEN: ${{ secrets.CODECOV_TOKEN }}
     strategy:
       fail-fast: false
       matrix:
@@ -252,27 +256,28 @@ jobs:
       - run: XDEBUG_MODE=coverage vendor/bin/phpunit --coverage-clover=coverage.xml --log-junit junit.xml
 
       # Coverage + test-results upload to Codecov. Auto-skips when CODECOV_TOKEN
-      # is not configured in the repository secrets — the skeleton works out of
-      # the box; flip it on by adding the secret once the bundle's repo is
-      # registered on codecov.io. `github.repository` makes the slug
-      # self-adjusting per fork / per bundle.
-      - if: ${{ matrix.symfony.codecov && !cancelled() && secrets.CODECOV_TOKEN != '' }}
+      # is not configured in the repository secrets (env.CODECOV_TOKEN is
+      # bridged from `secrets` at job level — `secrets` cannot be referenced
+      # in `if:` directly). The skeleton works out of the box; flip it on by
+      # adding the secret once the bundle's repo is registered on codecov.io.
+      # `github.repository` makes the slug self-adjusting per fork / per bundle.
+      - if: ${{ matrix.symfony.codecov && !cancelled() && env.CODECOV_TOKEN != '' }}
         uses: codecov/codecov-action@v6
         with:
           files: ./coverage.xml
           flags: phpunit
           fail_ci_if_error: true
           slug: ${{ github.repository }}
-          token: ${{ secrets.CODECOV_TOKEN }}
+          token: ${{ env.CODECOV_TOKEN }}
 
-      - if: ${{ matrix.symfony.codecov && !cancelled() && secrets.CODECOV_TOKEN != '' }}
+      - if: ${{ matrix.symfony.codecov && !cancelled() && env.CODECOV_TOKEN != '' }}
         uses: codecov/codecov-action@v6
         with:
           report_type: test_results
           flags: phpunit
           fail_ci_if_error: true
           slug: ${{ github.repository }}
-          token: ${{ secrets.CODECOV_TOKEN }}
+          token: ${{ env.CODECOV_TOKEN }}
 
   bc-check:
     # roave/backward-compatibility-check — informational until v1.1.0 is tagged.
