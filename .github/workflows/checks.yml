@@ -262,7 +262,7 @@ jobs:
       # adding the secret once the bundle's repo is registered on codecov.io.
       # `github.repository` makes the slug self-adjusting per fork / per bundle.
       - if: ${{ matrix.symfony.codecov && !cancelled() && env.CODECOV_TOKEN != '' }}
-        uses: codecov/codecov-action@v6
+        uses: codecov/codecov-action@v7
         with:
           files: ./coverage.xml
           flags: phpunit
@@ -271,7 +271,7 @@ jobs:
           token: ${{ env.CODECOV_TOKEN }}
 
       - if: ${{ matrix.symfony.codecov && !cancelled() && env.CODECOV_TOKEN != '' }}
-        uses: codecov/codecov-action@v6
+        uses: codecov/codecov-action@v7
         with:
           report_type: test_results
           flags: phpunit
