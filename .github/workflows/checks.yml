@@ -40,7 +40,7 @@ jobs:
         run: echo "value=vendor-${{ runner.os }}-php${{ env.PHP_VERSION }}-${{ hashFiles('composer-ci.lock') }}" >> "$GITHUB_OUTPUT"
 
       - id: vendor-cache
-        uses: actions/cache@v5
+        uses: actions/cache@v6
         with:
           path: vendor
           key: ${{ steps.cache-key.outputs.value }}
@@ -61,7 +61,7 @@ jobs:
           coverage: none
           tools: composer:v2
 
-      - uses: actions/cache@v5
+      - uses: actions/cache@v6
         with:
           path: vendor
           key: ${{ needs.setup.outputs.vendor-cache-key }}
@@ -82,12 +82,12 @@ jobs:
           coverage: none
           tools: composer:v2
 
-      - uses: actions/cache@v5
+      - uses: actions/cache@v6
         with:
           path: vendor
           key: ${{ needs.setup.outputs.vendor-cache-key }}
 
-      - uses: actions/cache@v5
+      - uses: actions/cache@v6
         with:
           path: /tmp/phpstan
           key: phpstan-${{ hashFiles('composer-ci.lock', 'phpstan*.neon') }}
@@ -110,12 +110,12 @@ jobs:
           coverage: none
           tools: composer:v2
 
-      - uses: actions/cache@v5
+      - uses: actions/cache@v6
         with:
           path: vendor
           key: ${{ needs.setup.outputs.vendor-cache-key }}
 
-      - uses: actions/cache@v5
+      - uses: actions/cache@v6
         with:
           path: .php-cs-fixer.cache
           key: cs-fixer-${{ hashFiles('.php-cs-fixer.dist.php', 'composer-ci.lock') }}
@@ -136,12 +136,12 @@ jobs:
           coverage: none
           tools: composer:v2
 
-      - uses: actions/cache@v5
+      - uses: actions/cache@v6
         with:
           path: vendor
           key: ${{ needs.setup.outputs.vendor-cache-key }}
 
-      - uses: actions/cache@v5
+      - uses: actions/cache@v6
         with:
           path: /tmp/rector
           key: rector-${{ hashFiles('rector.php', 'composer-ci.lock') }}
@@ -162,7 +162,7 @@ jobs:
           coverage: none
           tools: composer:v2
 
-      - uses: actions/cache@v5
+      - uses: actions/cache@v6
         with:
           path: vendor
           key: ${{ needs.setup.outputs.vendor-cache-key }}
@@ -182,7 +182,7 @@ jobs:
           coverage: none
           tools: composer:v2
 
-      - uses: actions/cache@v5
+      - uses: actions/cache@v6
         with:
           path: vendor
           key: ${{ needs.setup.outputs.vendor-cache-key }}
@@ -221,7 +221,7 @@ jobs:
           coverage: xdebug
           tools: composer:v2
 
-      - uses: actions/cache@v5
+      - uses: actions/cache@v6
         with:
           path: vendor
           key: vendor-${{ runner.os }}-php${{ env.PHP_VERSION }}-symfony${{ matrix.symfony.label }}-${{ hashFiles('composer-ci.json') }}
@@ -299,7 +299,7 @@ jobs:
           coverage: none
           tools: composer:v2
 
-      - uses: actions/cache@v5
+      - uses: actions/cache@v6
         with:
           path: vendor
           key: ${{ needs.setup.outputs.vendor-cache-key }}
@@ -330,7 +330,7 @@ jobs:
           coverage: xdebug
           tools: composer:v2
 
-      - uses: actions/cache@v5
+      - uses: actions/cache@v6
         with:
           path: vendor
           key: ${{ needs.setup.outputs.vendor-cache-key }}
