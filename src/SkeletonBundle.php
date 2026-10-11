@@ -2,18 +2,49 @@
 
 declare(strict_types=1);
 
-namespace MSSTC4PHP\SkeletonBundle;
+namespace Msstc4Symfony\SkeletonBundle;
 
-use MSSTC4PHP\SkeletonBundle\DependencyInjection\SkeletonExtension;
-use Override;
-use Symfony\Component\DependencyInjection\Extension\ExtensionInterface;
-use Symfony\Component\HttpKernel\Bundle\Bundle;
+use Symfony\Component\Config\Definition\Configurator\DefinitionConfigurator;
+use Symfony\Component\DependencyInjection\ContainerBuilder;
+use Symfony\Component\DependencyInjection\Loader\Configurator\ContainerConfigurator;
+use Symfony\Component\HttpKernel\Bundle\AbstractBundle;
 
-final class SkeletonBundle extends Bundle
+/**
+ * @phpstan-type BundleConfig array{greeting: non-empty-string}
+ */
+final class SkeletonBundle extends AbstractBundle
 {
-    #[Override]
-    public function getContainerExtension(): ExtensionInterface
+    public const string GREETING_PARAMETER = 'msstc4symfony_skeleton.greeting';
+
+    protected string $extensionAlias = 'msstc4symfony_skeleton';
+
+    public function configure(DefinitionConfigurator $definition): void
     {
-        return new SkeletonExtension();
+        $definition->rootNode()
+            ->children()
+                ->stringNode('greeting')
+                    ->cannotBeEmpty()
+                    ->defaultValue('Hello')
+                    ->validate()
+                        ->ifTrue(static fn (string $value): bool => trim($value) === '')
+                        ->thenInvalid('The greeting must not be blank.')
+                    ->end()
+                ->end()
+            ->end()
+        ;
+    }
+
+    /**
+     * Reason for the ignore: Symfony declares $config as a plain array; configure() guarantees the shape.
+     * The identifier is listed twice because the method has two parent declarations
+     * (AbstractBundle and ConfigurableExtensionInterface), each reporting it.
+     *
+     * @param BundleConfig $config
+     */
+    public function loadExtension(array $config, ContainerConfigurator $container, ContainerBuilder $builder): void // @phpstan-ignore method.childParameterType, method.childParameterType
+    {
+        $builder->setParameter(self::GREETING_PARAMETER, $config['greeting']);
+
+        $container->import(__DIR__ . '/Resources/config/services.php');
     }
 }
