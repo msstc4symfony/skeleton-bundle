@@ -1,124 +1,68 @@
-# Symfony Bundle Skeleton
+# msstc4symfony/skeleton-bundle
 
-[![PHP Version](https://img.shields.io/badge/PHP-%3E%3D8.4-787CB5?logo=php&logoColor=white)](https://php.net)
-[![Symfony Versions](https://img.shields.io/badge/Symfony-6.4%20%7C%207.x%20%7C%208.x-000000?logo=symfony&logoColor=white)](https://symfony.com)
-[![PHPStan](https://img.shields.io/badge/PHPStan-level%209-2a5ea7)](https://phpstan.org)
+![Build Status](https://github.com/msstc4symfony/skeleton-bundle/actions/workflows/checks.yml/badge.svg?branch=main)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 
-Opinionated starter template for Symfony bundles by `msstc4php/`. Comes with:
+Starter template for msstc4symfony Symfony bundles
 
-- Strict tooling pre-configured: PHPStan level 9 + extensions, PHP-CS-Fixer
-  `@Symfony` + project tweaks, Rector PHP 8.4 sets, DEPTRAC layer rules.
-- GitHub Actions workflow: parallel jobs (lint / phpstan / cs-fixer /
-  rector / deptrac / composer-audit / bc-check), Symfony matrix
-  (6.4 / 7.x / 8.x), Infection mutation testing on push to main.
-- TestKernel with all the strict-PHPUnit + Symfony-deprecation
-  workarounds already in place (`framework.handle_all_throwables`,
-  `PHPUNIT_COMPOSER_INSTALL`, `symfony/runtime` carve-out, NullLogger,
-  etc.).
-- Two-composer-manifest pattern: minimal `composer.json` for Packagist
-  consumers, full `composer-ci.json` with all dev-tooling for CI.
-- A trivial `Greeter` example service + tests so the suite is green from
-  day one.
-- `.claude/docs/` reference manual covering architecture, conventions,
-  tooling, CI, testing, and known issues (with workarounds discovered
-  while building the parent bundle).
+<!-- init:start -->
+## Using this template
 
-## Bootstrap a new bundle
+This block, `bin/init` and its test disappear when the template is initialised.
 
-### Option A — GitHub "Use this template"
+1. On GitHub: **Use this template → Create a new repository** named `msstc4symfony/<name>-bundle`, then clone it.
+2. `php bin/init OutboxInbox "Transactional outbox and inbox for Messenger"` — PascalCase name without
+   the `Bundle` suffix. It renames the namespace, package, config alias and description, resets the
+   changelog, refreshes `composer-ci.lock` and fails if anything named after the template is left.
+3. Replace the `Greet` example with real code, review `git diff`, then `git add -A && git commit -m "init commit"`.
+4. Green CI, then release `v1.0.0` as usual.
+<!-- init:end -->
 
-1. Click **Use this template → Create a new repository** on this repo's
-   GitHub page.
-2. Clone the new repo locally.
-3. Run the rename steps below.
+## Compatibility
 
-### Option B — Manual copy
+| Bundle | PHP  | Symfony  |
+|--------|------|----------|
+| 1.x    | 8.4+ | 7.4, 8.x |
 
-```bash
-git clone https://github.com/<owner>/symfony-bundle-skeleton my-new-bundle
-cd my-new-bundle
-rm -rf .git && git init
+## Installation
+
+The package is not on Packagist yet, so register its GitHub repository first:
+
+```sh
+composer config repositories.msstc4symfony-skeleton-bundle vcs https://github.com/msstc4symfony/skeleton-bundle
+composer require msstc4symfony/skeleton-bundle
 ```
 
-### Rename steps
+Symfony Flex registers the bundle automatically; without Flex add it to `config/bundles.php`:
 
-The PHP vendor namespace `MSSTC4PHP` and Composer vendor `msstc4php/` are
-**fixed** across every bundle built from this skeleton — leave them
-alone. Only the bundle-specific suffix changes. Substitute throughout
-the tree:
-
-| Placeholder | Replace with example | Notes |
-|-------------|----------------------|-------|
-| `SkeletonBundle` | `WidgetBundle` | Bundle class name + namespace tail (the `MSSTC4PHP\SkeletonBundle\…` namespace becomes `MSSTC4PHP\WidgetBundle\…`) |
-| `SkeletonExtension` | `WidgetExtension` | DI extension class name |
-| `skeleton-bundle` | `widget-bundle` | Composer package suffix (vendor stays `msstc4php/`) |
-| `'skeleton'` (in `ALIAS`) | `'widget'` | DI alias (config tree root) |
-| `-skeleton-test` | `-widget-test` | sys_get_temp_dir suffix in `TestKernel` (prefix stays `msstc4php-`) |
-
-Quick sed (review the diff before committing):
-
-```bash
-# Adjust the substitutions for your bundle, then:
-find . -type f \
-    -not -path './.git/*' -not -path './vendor/*' \
-    \( -name '*.php' -o -name '*.json' -o -name '*.yaml' -o -name '*.neon' -o -name '*.md' -o -name 'Makefile' -o -name '.php-cs-fixer.dist.php' \) \
-    -exec sed -i \
-        -e 's|SkeletonBundle|WidgetBundle|g' \
-        -e 's|SkeletonExtension|WidgetExtension|g' \
-        -e 's|skeleton-bundle|widget-bundle|g' \
-        -e "s|'skeleton'|'widget'|g" \
-        -e 's|-skeleton-test|-widget-test|g' \
-        {} \;
-
-# Then rename files:
-mv src/SkeletonBundle.php src/WidgetBundle.php
-mv src/DependencyInjection/SkeletonExtension.php src/DependencyInjection/WidgetExtension.php
+```php
+Msstc4Symfony\SkeletonBundle\SkeletonBundle::class => ['all' => true],
 ```
 
-After substitution:
+## Configuration
 
-1. `composer install` (with `COMPOSER=composer-ci.json` for the full set).
-2. `make check` — passes if rename is clean.
-3. `make test` — confirms TestKernel still boots.
-4. `make regenerate-baseline` — creates fresh `phpstan-baseline.neon`.
-5. Update `README.md` (replace this file's content) and `CLAUDE.md` to
-   describe the actual bundle.
-6. Update `composer.json` `description` + `keywords`.
-7. (Optional) Add a `CODECOV_TOKEN` repository secret to enable coverage
-   upload. The codecov steps in `.github/workflows/checks.yml` auto-skip
-   when the secret is absent and use `${{ github.repository }}` as the
-   slug, so no manual editing is needed.
-8. Optionally: tighten `deptrac.yaml` layers once the bundle has actual
-   architectural structure.
+```yaml
+msstc4symfony_skeleton:
+    greeting: Hello   # non-empty string
+```
 
-## What's intentionally NOT in the skeleton
+## Usage
 
-- A `phpstan-baseline.neon` — regenerate per-bundle.
-- A `composer.lock` / `composer-ci.lock` — generated by `composer install`.
-- `coverage/` / `var/` — runtime output, gitignored.
-- The example service has its own test only; remove `src/Service/Greeter.php`
-  + `tests/unit/Service/GreeterTest.php` before writing real code, or
-  leave them around as a sanity check.
+```php
+use Msstc4Symfony\SkeletonBundle\Application\Greeting\Greet\Action;
+use Msstc4Symfony\SkeletonBundle\Application\Greeting\Greet\Input;
 
-## Project metadata
+$message = $greet(new Input('Ada'))->message; // "Hello, Ada!" — $greet is the autowired Action
+```
 
-- [`CHANGELOG.md`](CHANGELOG.md) — Keep a Changelog format; add an entry
-  under `[Unreleased]` for any user-visible change.
-- [`CONTRIBUTING.md`](CONTRIBUTING.md) — workflow, quality gate, branch
-  + commit conventions.
-- [`UPGRADE.md`](UPGRADE.md) — major-version migration notes.
-- [`SECURITY.md`](SECURITY.md) — how to report vulnerabilities.
-- `.github/ISSUE_TEMPLATE/`, `.github/PULL_REQUEST_TEMPLATE.md` — issue
-  / PR scaffolding.
-- `.github/dependabot.yml` — weekly composer + actions bumps.
-- `.gitattributes` — controls what ships in Packagist tarballs
-  (`export-ignore` for tests, CI, baselines, dev tooling).
+## Local development
+
+```sh
+make install-ci                        # composer-ci.json profile with every CI tool
+COMPOSER=composer-ci.json make check   # lint, PHPStan, CS, composer validate/audit, Rector, deptrac
+make test                              # unit + integration
+```
 
 ## License
 
-MIT — see [`LICENSE`](LICENSE). Every bundle built from this skeleton
-keeps the same license; the `LICENSE` file is part of the template and
-ships as-is. If you need a different license for a particular bundle,
-replace `LICENSE` and update `composer.json` `license` + the README
-badge by hand.
+MIT — see [LICENSE](LICENSE).
