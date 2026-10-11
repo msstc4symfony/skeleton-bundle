@@ -6,35 +6,66 @@ deptrac:
         - '#.*test.*#i'
 
     layers:
-        - name: Source
+        - name: Domain
           collectors:
               - type: directory
-                value: src/(?!DependencyInjection).*
+                value: src/Domain/(Entity|Document|ValueObject|Enum|Event|Repository|DocumentRepository)/.*
+
+        - name: DomainService
+          collectors:
+              - type: directory
+                value: src/Domain/(Service|Helper|Specification)/.*
+
+        - name: Application
+          collectors:
+              - type: directory
+                value: src/Application/.*
+
+        - name: Infrastructure
+          collectors:
+              - type: directory
+                value: src/Infrastructure/.*
+
+        - name: Presentation
+          collectors:
+              - type: directory
+                value: src/Presentation/.*
+
+        - name: Framework
+          collectors:
+              - type: directory
+                value: src/Framework/.*
 
         - name: DependencyInjection
           collectors:
               - type: directory
                 value: src/DependencyInjection/.*
 
-    # Permissive defaults — tighten as your bundle gains real architectural
-    # structure. The bundle root (in Source) references its Extension (in DI),
-    # and the Extension wires services from Source, so both directions are
-    # allowed by default. Once you introduce stronger layers (Domain /
-    # Application / Presentation, etc.), replace this with strict directional
-    # rules. Example:
-    #
-    #   Domain: ~
-    #   Application:
-    #       - Domain
-    #   Presentation:
-    #       - Application
-    #       - Domain
-    #   DependencyInjection:
-    #       - Domain
-    #       - Application
-    #       - Presentation
+        - name: BundleRoot
+          collectors:
+              - type: classLike
+                value: Msstc4Symfony\\SkeletonBundle\\SkeletonBundle
+
     ruleset:
-        Source:
-            - DependencyInjection
+        Domain: ~
+        DomainService:
+            - Domain
+        Application:
+            - Domain
+            - DomainService
+        # Adapters implement Domain repositories and Application ports.
+        Infrastructure:
+            - Domain
+            - Application
+        Presentation:
+            - Domain
+            - Application
+        Framework:
+            - Domain
+            - Application
         DependencyInjection:
-            - Source
+            - Application
+        # The bundle class may register autoconfiguration for Application interfaces.
+        BundleRoot:
+            - Application
+            - DependencyInjection

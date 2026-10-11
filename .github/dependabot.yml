@@ -24,7 +24,6 @@ updates:
       phpstan:
         patterns:
           - "phpstan/*"
-          - "spaze/phpstan-disallowed-calls"
       dev-tools:
         patterns:
           - "friendsofphp/php-cs-fixer"
@@ -33,9 +32,9 @@ updates:
           - "deptrac/deptrac"
           - "roave/backward-compatibility-check"
 
-  # GitHub Actions used in .github/workflows/*. Pinned by major in checks.yml;
-  # dependabot bumps the major when one is released and the minor/patch in
-  # between.
+  # GitHub Actions in .github/workflows/*, including the bundle-standard reusable
+  # workflow tag: a new standard release that changes templates fails verify-standard
+  # on that PR, which is the signal to resync the template files.
   - package-ecosystem: github-actions
     directory: /
     schedule:

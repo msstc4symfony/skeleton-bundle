@@ -1,5 +1,2 @@
-# Empty baseline. Regenerate with `make regenerate-baseline` if you ever need
-# to accept findings without fixing them. New findings should be fixed in code,
-# not added here.
 parameters:
-    ignoreErrors: []
+	ignoreErrors: []

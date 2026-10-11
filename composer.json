@@ -1,47 +1,49 @@
 {
-  "name": "msstc4php/skeleton-bundle",
+  "name": "msstc4symfony/skeleton-bundle",
   "license": "MIT",
+  "authors": [
+    {
+      "name": "Maxim Shamaev",
+      "email": "maxim.shamaev@gmail.com"
+    }
+  ],
   "type": "symfony-bundle",
-  "description": "TODO: replace with a one-line description of the bundle",
+  "description": "Starter template for msstc4symfony Symfony bundles",
   "minimum-stability": "stable",
-  "keywords": ["php", "symfony"],
+  "keywords": [
+    "php",
+    "symfony"
+  ],
   "prefer-stable": true,
   "autoload": {
     "psr-4": {
-      "MSSTC4PHP\\SkeletonBundle\\": "src/"
+      "Msstc4Symfony\\SkeletonBundle\\": "src/"
     }
   },
   "autoload-dev": {
     "psr-4": {
-      "MSSTC4PHP\\SkeletonBundle\\Test\\Integration\\": "tests/integration/",
-      "MSSTC4PHP\\SkeletonBundle\\Test\\Mock\\": "tests/mock/",
-      "MSSTC4PHP\\SkeletonBundle\\Test\\Unit\\": "tests/unit/"
+      "Msstc4Symfony\\SkeletonBundle\\Test\\": "tests/"
     }
   },
   "require": {
     "php": ">=8.4",
     "composer-runtime-api": ">=2.2",
-    "psr/log": "^3.0",
-    "symfony/console": "^6.4|^7.0|^8.0",
-    "symfony/framework-bundle": "^6.4|^7.0|^8.0",
-    "symfony/http-foundation": "^6.4|^7.0|^8.0",
-    "symfony/yaml": "^6.4|^7.0|^8.0"
+    "symfony/config": "^7.4|^8.0",
+    "symfony/dependency-injection": "^7.4|^8.0",
+    "symfony/http-kernel": "^7.4|^8.0"
   },
   "require-dev": {
     "friendsofphp/php-cs-fixer": "^3.55",
     "phpstan/extension-installer": "^1.4",
     "phpstan/phpstan": "^2.1",
-    "phpstan/phpstan-beberlei-assert": "^2.0",
     "phpstan/phpstan-strict-rules": "^2.0",
     "phpstan/phpstan-symfony": "^2.0",
-    "phpunit/phpunit": ">=10.5",
+    "phpunit/phpunit": ">=11.0",
     "rector/rector": "^2.1",
-    "roave/security-advisories": "dev-latest",
-    "spaze/phpstan-disallowed-calls": "^v4.0"
+    "roave/security-advisories": "dev-latest"
   },
   "config": {
     "allow-plugins": {
-      "composer/package-versions-deprecated": true,
       "phpstan/extension-installer": true
     },
     "sort-packages": true
@@ -52,7 +54,7 @@
   "extra": {
     "symfony": {
       "allow-contrib": false,
-      "require": "^6.4|^7.0|^8.0"
+      "require": "^7.4|^8.0"
     }
   }
 }
