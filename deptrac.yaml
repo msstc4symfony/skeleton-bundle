@@ -2,9 +2,6 @@ deptrac:
     paths:
         - ./src
 
-    exclude_files:
-        - '#.*test.*#i'
-
     layers:
         - name: Domain
           collectors:
