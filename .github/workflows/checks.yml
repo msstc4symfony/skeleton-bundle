@@ -37,10 +37,14 @@ jobs:
         with:
           path: template
 
+      - name: Read the standard tag pinned by this template
+        id: standard
+        run: echo "ref=$(grep -oP 'php-bundle\.yml@\K\S+' template/.github/workflows/checks.yml)" >> "$GITHUB_OUTPUT"
+
       - uses: actions/checkout@v5
         with:
           repository: msstc4symfony/bundle-standard
-          ref: v1.1.0
+          ref: ${{ steps.standard.outputs.ref }}
           path: standard
 
       - uses: shivammathur/setup-php@v2
