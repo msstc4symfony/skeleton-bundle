@@ -29,6 +29,8 @@ final class SkeletonBundle extends AbstractBundle
 
     /**
      * Reason for the ignore: Symfony declares $config as a plain array; configure() guarantees the shape.
+     * The identifier is listed twice because the method has two parent declarations
+     * (AbstractBundle and ConfigurableExtensionInterface), each reporting it.
      *
      * @param BundleConfig $config
      */

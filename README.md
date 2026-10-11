@@ -14,7 +14,9 @@ This block, `bin/init` and its test disappear when the template is initialised.
 2. `php bin/init OutboxInbox "Transactional outbox and inbox for Messenger"` — PascalCase name without
    the `Bundle` suffix. It renames the namespace, package, config alias and description, resets the
    changelog, refreshes `composer-ci.lock` and fails if anything named after the template is left.
-3. Replace the `Greet` example with real code, review `git diff`, then `git add -A && git commit -m "init commit"`.
+3. The Infection thresholds in `checks.yml` are the template's: re-measure them (`make infection`) for the new bundle.
+   A `vendor/` installed before `bin/init` has the old namespace: rerun `COMPOSER=composer-ci.json composer install`.
+   Then replace the `Greet` example with real code, review `git diff`, then `git add -A && git commit -m "init commit"`.
 4. Green CI, then release `v1.0.0` as usual.
 <!-- init:end -->
 
