@@ -17,6 +17,9 @@ concurrency:
   group: ci-${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
+permissions:
+  contents: read
+
 jobs:
   standard:
     uses: msstc4symfony/bundle-standard/.github/workflows/php-bundle.yml@v1.1.0
@@ -39,7 +42,9 @@ jobs:
 
       - name: Read the standard tag pinned by this template
         id: standard
-        run: echo "ref=$(grep -oP 'php-bundle\.yml@\K\S+' template/.github/workflows/checks.yml)" >> "$GITHUB_OUTPUT"
+        run: |
+          ref=$(grep -oP 'php-bundle\.yml@\K\S+' template/.github/workflows/checks.yml) && test -n "$ref" || { echo "No php-bundle.yml ref found in checks.yml" >&2; exit 1; }
+          echo "ref=$ref" >> "$GITHUB_OUTPUT"
 
       - uses: actions/checkout@v5
         with:
