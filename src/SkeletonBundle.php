@@ -22,7 +22,14 @@ final class SkeletonBundle extends AbstractBundle
     {
         $definition->rootNode()
             ->children()
-                ->stringNode('greeting')->cannotBeEmpty()->defaultValue('Hello')->end()
+                ->stringNode('greeting')
+                    ->cannotBeEmpty()
+                    ->defaultValue('Hello')
+                    ->validate()
+                        ->ifTrue(static fn (string $value): bool => trim($value) === '')
+                        ->thenInvalid('The greeting must not be blank.')
+                    ->end()
+                ->end()
             ->end()
         ;
     }

@@ -55,6 +55,8 @@ final class InitScriptTest extends TestCase
 
         self::assertSame("# Changelog\n\n## Unreleased\n", $this->read('CHANGELOG.md'));
         self::assertStringNotContainsString('init:start', $this->read('README.md'));
+        self::assertStringContainsString("\n\nTransactional outbox for Messenger\n\n## Compatibility\n", $this->read('README.md'));
+        self::assertStringContainsString('Transactional outbox for Messenger', $this->read('CLAUDE.md'));
         self::assertStringNotContainsString('init-smoke', $this->read('.github/workflows/checks.yml'));
         self::assertFileDoesNotExist($this->work . '/repo/bin/init');
         self::assertFileDoesNotExist($this->work . '/repo/tests/Integration/InitScriptTest.php');
@@ -188,13 +190,15 @@ final class InitScriptTest extends TestCase
     }
 
     /**
-     * @return array<array-key, mixed>
+     * @return array{name: string, description: string}
      */
     private function json(string $file): array
     {
         $decoded = json_decode($this->read($file), true, 512, JSON_THROW_ON_ERROR);
         self::assertIsArray($decoded);
+        self::assertIsString($decoded['name'] ?? null);
+        self::assertIsString($decoded['description'] ?? null);
 
-        return $decoded;
+        return ['name' => $decoded['name'], 'description' => $decoded['description']];
     }
 }

@@ -33,6 +33,7 @@ final class SkeletonBundleTest extends TestCase
     }
 
     #[TestWith([''])]
+    #[TestWith(['   '])]
     #[TestWith([42])]
     public function testGreetingMustBeANonEmptyString(string|int $greeting): void
     {

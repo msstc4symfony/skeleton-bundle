@@ -13,7 +13,7 @@ use Symfony\Component\DependencyInjection\ParameterBag\ParameterBag;
 final class TestContainer
 {
     /**
-     * @param array<string, mixed> $config msstc4symfony_skeleton configuration
+     * @param array{greeting?: string|int} $config msstc4symfony_skeleton configuration
      */
     public static function compile(array $config = []): ContainerBuilder
     {
