@@ -16,17 +16,47 @@ function fail(string $message): never
     exit(1);
 }
 
+function abort(string $message): never
+{
+    fail($message . PHP_EOL . 'The tree is partially initialised; restore it with `git reset --hard && git clean -fd`.');
+}
+
+function replaceOrAbort(string $pattern, string $file): string
+{
+    $content = file_get_contents($file);
+    $result = $content === false ? null : preg_replace($pattern, '', $content);
+    if ($result === null) {
+        abort('Cannot rewrite ' . $file . ' (' . preg_last_error_msg() . ').');
+    }
+
+    return $result;
+}
+
 /**
  * @return list<string>
  */
-function run(string $command): array
+function run(string $command, bool $mutating = true): array
 {
     exec($command . ' 2>&1', $output, $code);
     if ($code !== 0) {
-        fail($command . ' failed:' . PHP_EOL . implode(PHP_EOL, $output));
+        ($mutating ? abort(...) : fail(...))($command . ' failed:' . PHP_EOL . implode(PHP_EOL, $output));
     }
 
     return array_values(array_filter($output, static fn (string $line): bool => $line !== ''));
+}
+
+/**
+ * @return list<string>
+ */
+function listFiles(string $command): array
+{
+    exec($command . ' 2>&1', $output, $code);
+    $raw = implode("\n", $output);
+    if ($code !== 0) {
+        abort($command . ' failed:' . PHP_EOL . $raw);
+    }
+
+    return array_values(array_filter(explode("\0", $raw), static fn (string $path): bool => $path !== ''));
 }
 
 function jsonFragment(string $value): string
@@ -51,7 +81,7 @@ if (stripos($name . ' ' . $description, 'skeleton') !== false) {
 }
 
 chdir(dirname(__DIR__));
-if (run('git status --porcelain') !== []) {
+if (run('git status --porcelain', false) !== []) {
     fail('The working tree has uncommitted changes; commit or stash them first.');
 }
 
@@ -66,13 +96,13 @@ $names = [
     'msstc4symfony_skeleton' => 'msstc4symfony_' . $snake,
 ];
 
-foreach (run('git ls-files') as $file) {
+foreach (listFiles('git ls-files -z') as $file) {
     if (in_array($file, INIT_ONLY_FILES, true)) {
         continue;
     }
     $content = file_get_contents($file);
     if ($content === false) {
-        fail('Cannot read ' . $file);
+        abort('Cannot read ' . $file);
     }
     // strtr() replaces the longest token first and never re-scans replaced text.
     $replacements = $names + [DESCRIPTION_TOKEN => str_ends_with($file, '.json') ? jsonFragment($description) : $description];
@@ -85,22 +115,21 @@ foreach (run('git ls-files') as $file) {
 }
 
 file_put_contents('CHANGELOG.md', "# Changelog\n\n## Unreleased\n");
-file_put_contents('README.md', preg_replace('/<!-- init:start -->.*?<!-- init:end -->\n\n?/s', '', (string) file_get_contents('README.md')));
+file_put_contents('README.md', replaceOrAbort('/<!-- init:start -->.*?<!-- init:end -->\n\n?/s', 'README.md'));
 $workflow = '.github/workflows/checks.yml';
-$workflowContent = preg_replace('/^[ \t]*# init:start\n.*?^[ \t]*# init:end\n/ms', '', (string) file_get_contents($workflow));
-file_put_contents($workflow, rtrim((string) $workflowContent) . "\n");
+file_put_contents($workflow, rtrim(replaceOrAbort('/^[ \t]*# init:start\n.*?^[ \t]*# init:end\n/ms', $workflow)) . "\n");
 run('git rm -q ' . implode(' ', array_map('escapeshellarg', INIT_ONLY_FILES)));
 
 $lockCommand = 'COMPOSER=composer-ci.json composer update --lock --no-install --no-interaction';
-exec('command -v composer', $ignored, $noComposer);
-if ($noComposer === 0) {
+exec('command -v composer', $ignored, $composerLookupExit);
+if ($composerLookupExit === 0) {
     run($lockCommand);
 } else {
     echo 'composer is not in PATH; run: ' . $lockCommand . PHP_EOL;
 }
 
 $leftovers = [];
-foreach (run('git ls-files -co --exclude-standard') as $file) {
+foreach (listFiles('git ls-files -z -co --exclude-standard') as $file) {
     if ($file === LEFTOVER_SCAN_SKIP) {
         continue;
     }
@@ -109,7 +138,7 @@ foreach (run('git ls-files -co --exclude-standard') as $file) {
     }
 }
 if ($leftovers !== []) {
-    fail('Still mentions the template:' . PHP_EOL . implode(PHP_EOL, $leftovers));
+    abort('Still mentions the template:' . PHP_EOL . implode(PHP_EOL, $leftovers));
 }
 
 echo sprintf('Initialised msstc4symfony/%s-bundle. Review `git diff`, then `git add -A && git commit -m "init commit"`.', $kebab) . PHP_EOL;
