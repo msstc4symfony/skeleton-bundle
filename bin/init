@@ -43,6 +43,12 @@ if (preg_match('/^[A-Z][A-Za-z0-9]*$/', $name) !== 1 || str_ends_with($name, 'Bu
 if ($description === '' || preg_match('/[\x00-\x1F\x7F]/', $description) === 1) {
     fail('The description must be a non-empty single line.');
 }
+if (preg_match('//u', $description) !== 1) {
+    fail('The description must be valid UTF-8.');
+}
+if (stripos($name . ' ' . $description, 'skeleton') !== false) {
+    fail('The name and description must not contain the template word "skeleton"; it would survive the rename.');
+}
 
 chdir(dirname(__DIR__));
 if (run('git status --porcelain') !== []) {

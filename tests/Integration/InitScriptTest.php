@@ -96,6 +96,9 @@ final class InitScriptTest extends TestCase
     #[TestWith(['Outbox', ''])]
     #[TestWith(['Outbox', '   '])]
     #[TestWith(['Outbox', "Two\nlines"])]
+    #[TestWith(['Outbox', "bad\xff"])]
+    #[TestWith(['SkeletonCache', 'Ok'])]
+    #[TestWith(['Outbox', 'A skeleton thing'])]
     public function testRejectsInvalidArgumentsWithoutTouchingTheTree(string $name, string $description): void
     {
         [$code] = $this->init($name, $description);
