@@ -16,7 +16,7 @@ final class InitScriptTest extends TestCase
     {
         $this->work = sys_get_temp_dir() . '/bundle-init-' . bin2hex(random_bytes(6));
         $repo = dirname(__DIR__, 2);
-        foreach ($this->lines($this->sh('git ls-files', $repo)) as $file) {
+        foreach (array_filter(explode("\0", $this->sh('git ls-files -z', $repo)), static fn (string $file): bool => $file !== '') as $file) {
             $target = $this->work . '/repo/' . $file;
             if (!is_dir(dirname($target))) {
                 mkdir(dirname($target), 0o777, true);
@@ -116,7 +116,35 @@ final class InitScriptTest extends TestCase
         [$code] = $this->init('Outbox', 'Ok');
 
         self::assertSame(1, $code);
-        self::assertFileExists($this->work . '/repo/src/SkeletonBundle.php');
+        self::assertSame(' M CHANGELOG.md', $this->sh('git status --porcelain', $this->work . '/repo'));
+        self::assertSame("dirty\n", $this->read('CHANGELOG.md'));
+    }
+
+    public function testRewritesAPathContainingANewline(): void
+    {
+        mkdir($this->work . '/repo/docs');
+        file_put_contents($this->work . "/repo/docs/odd \nSkeletonBundle.md", "See SkeletonBundle.\n");
+        $this->commitAll('odd path');
+
+        [$code, $output] = $this->init('Outbox', 'Ok');
+
+        self::assertSame(0, $code, $output);
+        self::assertSame("See OutboxBundle.\n", $this->read("docs/odd \nOutboxBundle.md"));
+    }
+
+    public function testFailsBeforeRewritingWithoutThePartialInitHint(): void
+    {
+        $git = trim($this->sh('command -v git', $this->work));
+        unlink($this->work . '/bin/git');
+        file_put_contents($this->work . '/bin/git', "#!/bin/sh\n[ \"$1\" = ls-files ] && exit 1\nexec " . escapeshellarg($git) . " \"$@\"\n");
+        chmod($this->work . '/bin/git', 0o755);
+
+        [$code, $output] = $this->init('Outbox', 'Ok');
+
+        self::assertSame(1, $code);
+        self::assertStringContainsString('git ls-files -z failed.', $output);
+        self::assertStringNotContainsString('partially initialised', $output);
+        self::assertSame('', $this->sh('git status --porcelain', $this->work . '/repo'));
     }
 
     public function testFailsOnALeftoverMention(): void
@@ -136,9 +164,11 @@ final class InitScriptTest extends TestCase
      */
     private function init(string $name, string $description): array
     {
+        // A file, not a pipe: draining two pipes one after another can deadlock on a full buffer.
+        $errors = $this->work . '/stderr';
         $process = proc_open(
             [PHP_BINARY, 'bin/init', $name, $description],
-            [1 => ['pipe', 'w'], 2 => ['pipe', 'w']],
+            [1 => ['pipe', 'w'], 2 => ['file', $errors, 'w']],
             $pipes,
             $this->work . '/repo',
             ['PATH' => $this->work . '/bin', 'HOME' => $this->work],
@@ -147,14 +177,15 @@ final class InitScriptTest extends TestCase
             throw new RuntimeException('Cannot start bin/init.');
         }
         $stdout = $pipes[1] ?? null;
-        $stderr = $pipes[2] ?? null;
         self::assertIsResource($stdout);
-        self::assertIsResource($stderr);
-        $output = stream_get_contents($stdout) . stream_get_contents($stderr);
+        $output = stream_get_contents($stdout);
         fclose($stdout);
-        fclose($stderr);
+        $code = proc_close($process);
+        $errorOutput = file_get_contents($errors);
+        self::assertIsString($output);
+        self::assertIsString($errorOutput);
 
-        return [proc_close($process), $output];
+        return [$code, $output . $errorOutput];
     }
 
     private function commitAll(string $message): void

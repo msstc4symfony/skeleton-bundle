@@ -54,7 +54,17 @@ msstc4symfony_skeleton:
 use Msstc4Symfony\SkeletonBundle\Application\Greeting\Greet\Action;
 use Msstc4Symfony\SkeletonBundle\Application\Greeting\Greet\Input;
 
-$message = $greet(new Input('Ada'))->message; // "Hello, Ada!" — $greet is the autowired Action
+final readonly class Welcome
+{
+    public function __construct(private Action $greet)
+    {
+    }
+
+    public function __invoke(): string
+    {
+        return ($this->greet)(new Input('Ada'))->message; // "Hello, Ada!"
+    }
+}
 ```
 
 ## Local development
