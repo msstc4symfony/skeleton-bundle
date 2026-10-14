@@ -12,6 +12,6 @@ final class ActionTest extends TestCase
 {
     public function testGreetsWithTheConfiguredGreeting(): void
     {
-        self::assertSame('Hi, Ada!', new Action('Hi')(new Input('Ada'))->message);
+        self::assertSame('Hi, Ada!', (new Action('Hi'))(new Input('Ada'))->message);
     }
 }

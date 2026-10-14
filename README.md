@@ -24,7 +24,9 @@ This block, `bin/init` and its test disappear when the template is initialised.
 
 | Bundle | PHP  | Symfony  |
 |--------|------|----------|
-| 1.x    | 8.4+ | 7.4, 8.x |
+| 1.x    | 8.2+ | 7.4, 8.x |
+
+Symfony 8.x needs PHP 8.4; on PHP 8.2 and 8.3 Composer installs Symfony 7.4.
 
 ## Installation
 

@@ -5,7 +5,7 @@ Guidance for Claude Code in this repository. Deep references live under `.claude
 ## What this is
 
 Symfony bundle (`msstc4symfony/skeleton-bundle`, namespace `Msstc4Symfony\SkeletonBundle`, config alias
-`msstc4symfony_skeleton`): Starter template for msstc4symfony Symfony bundles. PHP >= 8.4, Symfony 7.4 / 8.x.
+`msstc4symfony_skeleton`): Starter template for msstc4symfony Symfony bundles. PHP >= 8.2, Symfony 7.4 / 8.x.
 Library code only.
 
 ## Common commands

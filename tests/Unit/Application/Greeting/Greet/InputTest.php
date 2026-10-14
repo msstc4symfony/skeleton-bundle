@@ -13,7 +13,7 @@ final class InputTest extends TestCase
 {
     public function testNameIsTrimmed(): void
     {
-        self::assertSame('Ada', new Input(' Ada ')->name);
+        self::assertSame('Ada', (new Input(' Ada '))->name);
     }
 
     #[TestWith([''])]

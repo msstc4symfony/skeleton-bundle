@@ -14,7 +14,7 @@ use Symfony\Component\HttpKernel\Bundle\AbstractBundle;
  */
 final class SkeletonBundle extends AbstractBundle
 {
-    public const string GREETING_PARAMETER = 'msstc4symfony_skeleton.greeting';
+    public const GREETING_PARAMETER = 'msstc4symfony_skeleton.greeting';
 
     protected string $extensionAlias = 'msstc4symfony_skeleton';
 

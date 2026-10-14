@@ -16,7 +16,7 @@ final class SkeletonBundleTest extends TestCase
 {
     public function testExtensionAlias(): void
     {
-        self::assertSame('msstc4symfony_skeleton', new SkeletonBundle()->getContainerExtension()?->getAlias());
+        self::assertSame('msstc4symfony_skeleton', (new SkeletonBundle())->getContainerExtension()?->getAlias());
     }
 
     public function testActionGreetsWithTheDefaultGreeting(): void
