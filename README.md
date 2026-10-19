@@ -69,6 +69,20 @@ final readonly class Welcome
 }
 ```
 
+## Layers
+
+`src/` follows the canonical layout of [bundle-standard](https://github.com/msstc4symfony/bundle-standard)
+(`templates/deptrac.yaml`). The list is closed — `verify-standard` rejects any other directory:
+
+- `Domain/` — data in `Entity/`, `Document/`, `ValueObject/`, `Enum/`, `Event/`, `Repository/`, `DocumentRepository/`;
+  operations in `Service/`, `Helper/`, `Specification/`;
+- `Application/`, `Infrastructure/`, `Presentation/`, `Framework/`;
+- `DependencyInjection/` (compiler passes in `CompilerPass/`);
+- `Resources/` (configuration only, no classes) and the bundle class `<Name>Bundle.php`.
+
+Empty layers need no directory. `deptrac.yaml` starts with the full canonical ruleset; narrow it as the bundle's
+layers settle, never widen it.
+
 ## Local development
 
 ```sh

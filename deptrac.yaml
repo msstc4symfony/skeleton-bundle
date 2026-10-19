@@ -1,3 +1,5 @@
+# Canonical layers of bundle-standard v3 (templates/deptrac.yaml); verify-standard compares them after parsing.
+# The ruleset may be narrowed, never widened.
 deptrac:
     paths:
         - ./src
@@ -41,7 +43,7 @@ deptrac:
         - name: BundleRoot
           collectors:
               - type: classLike
-                value: Msstc4Symfony\\SkeletonBundle\\SkeletonBundle
+                value: ^Msstc4Symfony\\SkeletonBundle\\SkeletonBundle$
 
     ruleset:
         Domain: ~
@@ -60,9 +62,15 @@ deptrac:
         Framework:
             - Domain
             - Application
+        # Compiler passes reference decorator and adapter classes by ::class.
         DependencyInjection:
+            - Domain
+            - DomainService
             - Application
-        # The bundle class may register autoconfiguration for Application interfaces.
+            - Infrastructure
+            - Presentation
+            - Framework
+        # registerForAutoconfiguration() of Application interfaces.
         BundleRoot:
             - Application
             - DependencyInjection

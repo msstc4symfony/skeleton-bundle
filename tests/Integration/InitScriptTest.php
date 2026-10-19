@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Msstc4Symfony\SkeletonBundle\Test\Integration;
 
+use Override;
 use PHPUnit\Framework\Attributes\TestWith;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
@@ -12,6 +13,7 @@ final class InitScriptTest extends TestCase
 {
     private string $work;
 
+    #[Override]
     protected function setUp(): void
     {
         $this->work = sys_get_temp_dir() . '/bundle-init-' . bin2hex(random_bytes(6));
@@ -30,6 +32,7 @@ final class InitScriptTest extends TestCase
         symlink(trim($this->sh('command -v git', $this->work)), $this->work . '/bin/git');
     }
 
+    #[Override]
     protected function tearDown(): void
     {
         $this->sh('rm -rf ' . escapeshellarg($this->work), sys_get_temp_dir());
@@ -58,6 +61,7 @@ final class InitScriptTest extends TestCase
         self::assertStringContainsString("\n\nTransactional outbox for Messenger\n\n## Compatibility\n", $this->read('README.md'));
         self::assertStringContainsString('Transactional outbox for Messenger', $this->read('CLAUDE.md'));
         self::assertStringNotContainsString('init-smoke', $this->read('.github/workflows/checks.yml'));
+        self::assertStringContainsString('value: ^Msstc4Symfony\\\\OutboxInboxBundle\\\\OutboxInboxBundle$', $this->read('deptrac.yaml'));
         self::assertFileDoesNotExist($this->work . '/repo/bin/init');
         self::assertFileDoesNotExist($this->work . '/repo/tests/Integration/InitScriptTest.php');
 
