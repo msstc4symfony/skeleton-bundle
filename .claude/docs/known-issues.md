@@ -31,3 +31,9 @@
   Rector (`withPhpVersion(PHP_82)`) и CS-Fixer (`new_expression_parentheses`) обратно не поднимают.
   `#[Override]` (8.3) допустим: на 8.2 атрибут не инстанцируется. Функции 8.4 (`array_any/all/find`) —
   только с `symfony/polyfill-php84` в `require`.
+
+## Dependabot and roave/security-advisories (2026-12-04 UTC)
+
+- Dependabot resolves `composer.json` on PHP 8.2.0 / 8.4.1. `roave/security-advisories: dev-latest` conflicts with
+  PHP patch releases that have advisories, so every composer update job failed with `dependency_file_not_resolvable`
+  (slo-bundle since 2026-11-22). It lives in `composer-ci.json` only; `composer audit` in CI covers advisories.
