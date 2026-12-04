@@ -14,6 +14,13 @@
 - **`exec()` портит вывод с путями**: режет по строкам и срезает пробелы в конце строки, поэтому
   `git ls-files -z` через него теряет символы в именах. Читать через `proc_open` целиком. В тестах не
   читать stdout и stderr из двух pipe по очереди (deadlock при заполненном буфере) — stderr писать в файл.
+- **Symfony 8.2: `#[AsEventListener]` без `priority` получает `null`** (порядок решают `before`/`after`, иначе 0).
+  Слушатели, чей порядок важен, объявляют приоритет явно; тест проверяет объявленные значения.
+- **Symfony 8.2 добавил `KernelTestCase::runCommand()` (public static)**: приватный хелпер теста с тем же именем —
+  fatal только на 8.2. Локально стоит 7.4 из lock, поэтому ловит только CI; не называть хелперы общими именами.
+- **`git@github.com:` в lock-файлах.** С глобальным `github-protocols ["https","ssh"]` локальный `composer update`
+  пишет SSH-адреса в `source.url`; после него:
+  `sed -i -E 's#"git@github\.com:([^"]+)"#"https://github.com/\1"#' composer*.lock`.
 - **Код должен разбираться на PHP 8.2** (bundle-standard v3, профиль `php82`): без типизированных констант
   (`const string X` — 8.3) и без `new X()->m()` / `new X()(...)` (8.4) — только `(new X())->m()`. PHPStan (`phpVersion.min: 80200`) ловит
   типизированную константу (`classConstant.nativeTypeNotSupported`), `new X()->m()` не ловит ни один

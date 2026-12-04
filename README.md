@@ -17,7 +17,9 @@ This block, `bin/init` and its test disappear when the template is initialised.
 3. The Infection thresholds in `checks.yml` are the template's: re-measure them (`make infection`) for the new bundle.
    A `vendor/` installed before `bin/init` has the old namespace: rerun `COMPOSER=composer-ci.json composer install`.
    Then replace the `Greet` example with real code, review `git diff`, then `git add -A && git commit -m "init commit"`.
-4. Green CI, then release `v1.0.0` as usual.
+4. Green CI, then release `v1.0.0` as usual and submit the repository on [Packagist](https://packagist.org/packages/submit)
+   (the vendor `msstc4symfony` is already there; Packagist adds the update webhook itself). Other packages of the
+   family install from Packagist, so `composer.json` needs no `repositories`.
 <!-- init:end -->
 
 ## Compatibility
@@ -30,10 +32,7 @@ Symfony 8.x needs PHP 8.4; on PHP 8.2 and 8.3 Composer installs Symfony 7.4.
 
 ## Installation
 
-The package is not on Packagist yet, so register its GitHub repository first:
-
 ```sh
-composer config repositories.msstc4symfony-skeleton-bundle vcs https://github.com/msstc4symfony/skeleton-bundle
 composer require msstc4symfony/skeleton-bundle
 ```
 
@@ -83,6 +82,21 @@ final readonly class Welcome
 Empty layers need no directory. `deptrac.yaml` starts with the full canonical ruleset; narrow it as the bundle's
 layers settle, never widen it.
 
+## Quality gate
+
+CI (`.github/workflows/checks.yml`) calls the reusable workflow of
+[bundle-standard](https://github.com/msstc4symfony/bundle-standard) on every push, pull request and weekly:
+
+- standard compliance (`verify-standard`: tool configs byte-identical to the standard, canonical layers);
+- `php -l`, PHPStan level 10 with strict rules, the Symfony extension and
+  [`msstc4php/phpstan-rules`](https://github.com/msstc4php/phpstan-rules) (layer-aware disallowed calls, no domain
+  mutators from Presentation), PHP-CS-Fixer, Rector, deptrac;
+- `composer validate --strict` and `composer audit`;
+- PHPUnit on PHP 8.2–8.5 × Symfony 7.4 / 8.x, lowest dependencies, and a run without optional libraries;
+- Roave BC check against the last tag, Infection with MSI thresholds.
+
+Dependabot proposes Composer and GitHub Actions updates weekly.
+
 ## Local development
 
 ```sh
@@ -90,6 +104,9 @@ make install-ci                        # composer-ci.json profile with every CI 
 COMPOSER=composer-ci.json make check   # lint, PHPStan, CS, composer validate/audit, Rector, deptrac
 make test                              # unit + integration
 ```
+
+To develop against sibling checkouts, keep a git-ignored `composer-local.json` with `path` repositories
+(`"url": "../metrics-bundle"`) and run `COMPOSER=composer-local.json composer install`; never commit it.
 
 ## License
 

@@ -7,4 +7,9 @@
 - Файлы инструментов байт-в-байт из `bundle-standard/templates`; менять их можно только в стандарте. Исключения:
   `phpstan.dist.neon` — свой `level:` (здесь 10, в шаблоне 9); `deptrac.yaml` — значение `BundleRoot` и
   комментарии (сравнивается разобранный YAML), ruleset можно сузить.
+- `msstc4php/phpstan-rules` в `composer-ci.json` подключается `phpstan/extension-installer` сам; его `allowIn` считает
+  каноническую раскладку слоёв. Сработавшую проверку сначала исправляют в коде; осознанное исключение — точечной
+  записью в `phpstan-baseline.neon` с причиной, а не правкой файлов из шаблона.
+- Пакеты семейства ставятся с Packagist; `repositories` в `composer*.json` не нужны. Соседние чекауты — только через
+  git-ignored `composer-local.json` с `path`-репозиториями.
 - Коммиты — одна строка на английском, ≤ 20 слов; теги `vX.Y.Z`.
