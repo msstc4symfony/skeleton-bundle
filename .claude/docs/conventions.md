@@ -13,3 +13,7 @@
 - Пакеты семейства ставятся с Packagist; `repositories` в `composer*.json` не нужны. Соседние чекауты — только через
   git-ignored `composer-local.json` с `path`-репозиториями.
 - Коммиты — одна строка на английском, ≤ 20 слов; теги `vX.Y.Z`.
+
+- `.github/dependabot.yml` is required by bundle-standard 4.5.0. Its `family` group bundles `msstc4symfony/*` and
+  `msstc4php/*` updates into one PR. Dependabot reads `composer.json` only: bump the same constraint in
+  `composer-ci.json` in that PR by hand.
