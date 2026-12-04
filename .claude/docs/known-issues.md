@@ -21,6 +21,9 @@
 - **`git@github.com:` в lock-файлах.** С глобальным `github-protocols ["https","ssh"]` локальный `composer update`
   пишет SSH-адреса в `source.url`; после него:
   `sed -i -E 's#"git@github\.com:([^"]+)"#"https://github.com/\1"#' composer*.lock`.
+- **`content-hash` в `composer-ci.lock` учитывает `repositories`** (и `require`, `config`, `extra`…): любая правка этих
+  ключей в `composer-ci.json` без пересчёта хэша роняет job «Composer validate + audit» («lock file is not up to date»).
+  Пересчёт без обновления пакетов: `COMPOSER=composer-ci.json composer update --lock` (2026-12-04 UTC).
 - **Код должен разбираться на PHP 8.2** (bundle-standard v3, профиль `php82`): без типизированных констант
   (`const string X` — 8.3) и без `new X()->m()` / `new X()(...)` (8.4) — только `(new X())->m()`. PHPStan (`phpVersion.min: 80200`) ловит
   типизированную константу (`classConstant.nativeTypeNotSupported`), `new X()->m()` не ловит ни один
